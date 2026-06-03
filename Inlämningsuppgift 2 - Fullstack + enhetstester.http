@@ -1,0 +1,6 @@
+@Inlämningsuppgift_2___Fullstack___enhetstester_HostAddress = http://localhost:5128
+
+GET {{Inlämningsuppgift_2___Fullstack___enhetstester_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
