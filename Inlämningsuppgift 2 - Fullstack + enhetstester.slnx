@@ -1,3 +1,8 @@
 <Solution>
-  <Project Path="Inlämningsuppgift 2 - Fullstack + enhetstester.csproj" />
+  <Project Path="MonsterBattleGame.API/MonsterBattleGame.API.csproj" Id="bcb43ee7-091d-483d-8163-ede5d63878e7" />
+  <Project Path="MonsterBattleGame.Application/MonsterBattleGame.Application.csproj" Id="657653fa-3113-4450-a2d6-426cc883b0c3" />
+  <Project Path="MonsterBattleGame.Blazor/MonsterBattleGame.Blazor.csproj" Id="77ccdccb-3689-49de-9878-12c0bf21a4da" />
+  <Project Path="MonsterBattleGame.Domain/MonsterBattleGame.Domain.csproj" Id="1e229379-25a4-4dee-ab93-7d910c70930c" />
+  <Project Path="MonsterBattleGame.Infrastructure/MonsterBattleGame.Infrastructure.csproj" Id="85a971d1-c7a5-4f17-8ad1-c54606f8bd1f" />
+  <Project Path="MonsterBattleGame.Tests/MonsterBattleGame.Tests.csproj" Id="30103fe7-ad20-42c3-86a4-2ba2c81f816d" />
 </Solution>
