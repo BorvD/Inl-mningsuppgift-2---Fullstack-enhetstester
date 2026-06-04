@@ -76,6 +76,11 @@ namespace MonsterBattleGame.Application.Services
         // Tar bort user
         public async Task<bool> DeleteAsync(int id)
         {
+            var exists = await _userRepository.ExistsAsync(id);
+
+            if (!exists)
+                return false;
+
             await _userRepository.DeleteAsync(id);
             return true;
         }

@@ -9,7 +9,7 @@ namespace MonsterBattleGame.Infrastructure.Repositories
     public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         // DbContext används för att kommunicera med databasen
-        private readonly ApplicationDbContext _context;
+        protected readonly ApplicationDbContext _context;
 
         // DbSet representerar en tabell i databasen
         private readonly DbSet<T> _dbSet;

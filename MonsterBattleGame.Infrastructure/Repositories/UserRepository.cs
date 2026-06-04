@@ -1,4 +1,5 @@
-﻿using MonsterBattleGame.Domain.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using MonsterBattleGame.Domain.Entities;
 using MonsterBattleGame.Domain.Interfaces;
 using MonsterBattleGame.Infrastructure.Data;
 
@@ -13,5 +14,11 @@ namespace MonsterBattleGame.Infrastructure.Repositories
             : base(context)
         {
         }
+
+        public async Task<bool> ExistsAsync(int id)
+        {
+            return await _context.Users.AnyAsync(u => u.Id == id);
+        }
     }
+
 }
