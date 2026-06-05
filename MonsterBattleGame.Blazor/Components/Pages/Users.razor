@@ -1,0 +1,132 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+@using MonsterBattleGame.Blazor.Models
+@using MonsterBattleGame.Blazor.Services
+
+@inject UserApiService UserService
+
+<h3>Users</h3>
+
+@if (users == null)
+{
+    <p>Laddar...</p>
+}
+else
+{
+    <ul>
+        @foreach (var user in users)
+        {
+            <li>
+                @user.Username
+
+                <button @onclick="() => StartEdit(user)">
+                    Edit
+                </button>
+
+                <button @onclick="() => DeleteUser(user.Id)">
+                    Delete
+                </button>
+            </li>
+        }
+    </ul>
+}
+
+<hr />
+
+    <h4>Skapa User</h4>
+
+    <input @bind="newUser.Username" />
+
+    <button @onclick="CreateUser">
+    Skapa
+    </button>
+
+@if (isEditing)
+{
+    <hr />
+
+    <h4>Edit User</h4>
+
+    <input @bind="editUser.Username" />
+
+    <button @onclick="UpdateUser">
+        Save
+    </button>
+
+    <button @onclick="CancelEdit">
+        Cancel
+    </button>
+}
+
+@code {
+
+    // Lista med users från API
+    private List<UserDto>? users;
+
+    // Ny user som fylls i formuläret
+    private UserDto newUser = new();
+
+    // User som redigeras
+    private UserDto editUser = new();
+
+    // Visar/döljer edit-formuläret
+    private bool isEditing = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Hämtar users när sidan öppnas
+        users = await UserService.GetUsersAsync();
+    }
+
+    private async Task CreateUser()
+    {
+        // Sparar user i API
+        await UserService.CreateUserAsync(newUser);
+
+        // Hämtar uppdaterad lista
+        users = await UserService.GetUsersAsync();
+
+        // Töm formulär
+        newUser = new UserDto();
+    }
+
+    private void StartEdit(UserDto user)
+    {
+        // Kopierar vald user till edit-formuläret
+        editUser = new UserDto
+        {
+            Id = user.Id,
+            Username = user.Username
+        };
+
+        // Visar edit-formuläret
+        isEditing = true;
+    }
+
+    private async Task UpdateUser()
+    {
+        // Skickar uppdaterad user till API
+        await UserService.UpdateUserAsync(editUser);
+
+        // Hämtar ny lista från databasen
+        users = await UserService.GetUsersAsync();
+
+        // Stänger edit-läget
+        isEditing = false;
+    }
+
+    private void CancelEdit()
+    {
+        isEditing = false;
+    }
+
+    private async Task DeleteUser(int id)
+    {
+        // Tar bort user från API/databas
+        await UserService.DeleteUserAsync(id);
+
+        // Hämtar uppdaterad lista
+        users = await UserService.GetUsersAsync();
+    }
+}

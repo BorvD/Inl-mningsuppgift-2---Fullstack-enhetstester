@@ -1,0 +1,175 @@
+﻿@page "/battle"
+@rendermode InteractiveServer
+
+@using MonsterBattleGame.Blazor.Services
+@using MonsterBattleGame.Blazor.Models
+
+@inject BattleApiService BattleService
+@inject UserApiService UserService
+
+<h3> Battle Arena</h3>
+
+<hr />
+
+<!-- VAL AV USER  -->
+<h4>Välj användare</h4>
+
+@if (users == null)
+{
+    <p>Laddar users...</p>
+}
+else
+{
+    <select @bind="userId">
+        @foreach (var user in users)
+        {
+            <option value="@user.Id">
+                @user.Username (ID: @user.Id)
+            </option>
+        }
+    </select>
+}
+
+<br />
+<br />
+
+<!-- VAL AV MONSTER -->
+<h4>Välj ditt monster</h4>
+
+<select @bind="selectedMonster">
+    <option>Fire</option>
+    <option>Water</option>
+    <option>Grass</option>
+</select>
+
+<br />
+<br />
+
+<button @onclick="StartBattle">
+    Start Battle
+</button>
+
+<hr />
+
+<!-- RESULTAT -->
+@if (currentBattle != null)
+{
+    <h4>Resultat</h4>
+
+    <p>Du valde: <b>@currentBattle.PlayerMonster</b></p>
+    <p>Fiende valde: <b>@currentBattle.EnemyMonster</b></p>
+
+    <h3>
+        @if (currentBattle.Winner == "Player")
+        {
+            <span style="color:green">Du vann!</span>
+        }
+        else if (currentBattle.Winner == "Enemy")
+        {
+            <span style="color:red">Du förlorade!</span>
+        }
+        else
+        {
+            <span style="color:orange">Oavgjort!</span>
+        }
+    </h3>
+}
+else
+{
+    <!-- VG TILLÄGG: tydligare feedback -->
+    <p>Ingen battle körd ännu.</p>
+}
+
+<hr />
+
+<!-- HISTORIK -->
+<h4>Battle History</h4>
+
+@if (history == null)
+{
+    <p>Laddar...</p>
+}
+else if (!history.Any())
+{
+    <p>Ingen historik ännu.</p>
+}
+else
+{
+    <ul>
+        @foreach (var b in history)
+        {
+            <li>
+                @b.PlayerMonster vs @b.EnemyMonster → @b.Winner
+            </li>
+        }
+    </ul>
+}
+
+@code {
+
+
+    // State
+
+
+    // Valt monster i ui
+    private string selectedMonster = "Fire";
+
+    // Senaste battle reslutatet
+    private BattleDto? currentBattle;
+
+    // Historik
+    private List<BattleDto>? history;
+
+    //users från API
+    private List<UserDto>? users;
+
+    //
+    private int userId;
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Laddar users från API (VG-del)
+        users = await UserService.GetUsersAsync();
+
+        // Sätter default user om det finns några
+        if (users.Any())
+        {
+            userId = users.First().Id;
+        }
+
+        // Laddar historik för vald user
+        history = await BattleService.GetHistoryAsync(userId);
+    }
+
+
+    // BATTLE LOGIC
+
+
+    private async Task StartBattle()
+    {
+        try
+        {
+            // säkerhetscheck
+            if (userId == 0)
+            {
+                Console.WriteLine("Ingen user vald!");
+                return;
+            }
+
+            // anropar API och startar battle
+            currentBattle = await BattleService.StartBattleAsync(userId, selectedMonster);
+
+            // uppdaterar historik efter battle
+            history = await BattleService.GetHistoryAsync(userId);
+        }
+        catch (Exception ex)
+        {
+            // enkel debug
+            Console.WriteLine($"Battle error: {ex.Message}");
+
+            currentBattle = null;
+        }
+    }
+}
