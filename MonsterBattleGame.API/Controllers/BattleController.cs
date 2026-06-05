@@ -18,9 +18,13 @@ namespace MonsterBattleGame.API.Controllers
         }
 
         [HttpPost("start")]
-        public async Task<ActionResult<BattleDto>> StartBattle(int userId, MonsterType playerMonster)
+        public async Task<ActionResult<BattleDto>> StartBattle(int userId, string playerMonster)
         {
-            var result = await _battleService.StartBattleAsync(userId, playerMonster);
+            // konverterar string → enum i backend (rätt plats för detta)
+            var monsterEnum = Enum.Parse<MonsterType>(playerMonster, ignoreCase: true);
+
+            var result = await _battleService.StartBattleAsync(userId, monsterEnum);
+
             return Ok(result);
         }
 

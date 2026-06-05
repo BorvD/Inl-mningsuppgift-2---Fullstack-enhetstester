@@ -1,10 +1,22 @@
 using MonsterBattleGame.Blazor.Components;
+using MonsterBattleGame.Blazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// HttpClient används för att anropa vårt API
+builder.Services.AddScoped(sp =>
+    new HttpClient
+    {
+        BaseAddress = new Uri("https://localhost:7044/")
+    });
+
+builder.Services.AddScoped<UserApiService>();
+
+builder.Services.AddScoped<BattleApiService>();
 
 var app = builder.Build();
 

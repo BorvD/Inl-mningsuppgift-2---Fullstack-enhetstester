@@ -1,0 +1,60 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+@using MonsterBattleGame.Blazor.Models
+@using MonsterBattleGame.Blazor.Services
+
+@inject UserApiService UserService
+
+<h3>Users</h3>
+
+@if (users == null)
+{
+    <p>Laddar...</p>
+}
+else
+{
+    <ul>
+        @foreach (var user in users)
+        {
+            <li>@user.Username</li>
+        }
+    </ul>
+}
+
+<hr />
+
+<h4>Skapa User</h4>
+
+<input @bind="newUser.Username" />
+
+<button @onclick="CreateUser">
+    Skapa
+</button>
+
+@code {
+
+    // Lista med users från API
+    private List<UserDto>? users;
+
+    // Ny user som fylls i formuläret
+    private UserDto newUser = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Hämtar users när sidan öppnas
+        users = await UserService.GetUsersAsync();
+    }
+
+    private async Task CreateUser()
+    {
+        // Sparar user i API
+        await UserService.CreateUserAsync(newUser);
+
+        // Hämtar uppdaterad lista
+        users = await UserService.GetUsersAsync();
+
+        // Töm formulär
+        newUser = new UserDto();
+    }
+}
