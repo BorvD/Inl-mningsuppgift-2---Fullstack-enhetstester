@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using MonsterBattleGame.Application.Interfaces;
 using MonsterBattleGame.Application.Services;
@@ -9,10 +10,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 #region Controllers + Swagger
 
-// Lägger till controllers (API endpoints)
+// Add controllers for the API endpoints.
 builder.Services.AddControllers();
 
-// Swagger används för att testa API:t i webbläsaren
+// Swagger is used to test the API.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -20,14 +21,15 @@ builder.Services.AddSwaggerGen();
 
 #region DbContext (EF Core)
 
-// Kopplar databasen via connection string
+// The connection string is configured through appsettings.json
+// locally and environment variables in Docker Compose.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
-                sqlOptions =>
-                {
-                    sqlOptions.EnableRetryOnFailure();
-                }
+        sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure();
+        }
     )
 );
 
@@ -35,10 +37,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 #region Dependency Injection - Repositories
 
-// Generic Repository (kan användas av alla entities)
+// Generic repository.
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
-// Specifika repositories
+// Specific repositories.
 builder.Services.AddScoped<IMonsterRepository, MonsterRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IBattleRepository, BattleRepository>();
@@ -47,7 +49,7 @@ builder.Services.AddScoped<IBattleRepository, BattleRepository>();
 
 #region Dependency Injection - Services
 
-// Services (Application layer)
+// Application services.
 builder.Services.AddScoped<IMonsterService, MonsterService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IBattleService, BattleService>();
@@ -56,18 +58,30 @@ builder.Services.AddScoped<IBattleService, BattleService>();
 
 var app = builder.Build();
 
+#region Database Migration
+
+// Apply pending Entity Framework migrations on startup.
+// Docker Compose will ensure that SQL Server is healthy first.
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    dbContext.Database.Migrate();
+}
+
+#endregion
+
 #region Middleware
 
-// Swagger endast i utvecklingsläge
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-
-// Kopplar in authorization pipeline (för framtida JWT)
+// The API communicates over HTTP internally in Docker.
+// HTTPS termination is not needed for this internal connection.
 app.UseAuthorization();
 
 app.MapControllers();

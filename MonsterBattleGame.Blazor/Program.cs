@@ -7,11 +7,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// HttpClient används för att anropa vårt API
+// HttpClient is used to communicate with the API.
+// The API URL is configured through appsettings or an environment variable.
 builder.Services.AddScoped(sp =>
     new HttpClient
     {
-        BaseAddress = new Uri("https://localhost:7044/")
+        BaseAddress = new Uri(
+            builder.Configuration["ApiBaseUrl"] ?? "https://localhost:7044/")
     });
 
 builder.Services.AddScoped<UserApiService>();
