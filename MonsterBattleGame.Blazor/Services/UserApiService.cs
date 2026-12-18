@@ -26,5 +26,17 @@ namespace MonsterBattleGame.Blazor.Services
         {
             await _http.PostAsJsonAsync("api/User", user);
         }
+
+        // Uppdaterar en user
+        public async Task UpdateUserAsync(UserDto user)
+        {
+            await _http.PutAsJsonAsync("api/User", user);
+        }
+
+        // Tar bort en user
+        public async Task DeleteUserAsync(int id)
+        {
+            await _http.DeleteAsync($"api/User/{id}");
+        }
     }
 }
